@@ -34,28 +34,26 @@ jobs:
     name: Manifest permission guard
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
       - name: Compare permission surface with base branch
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           set -euo pipefail
-          surface='{
-            permissions, optional_permissions,
-            host_permissions, optional_host_permissions,
-            content_scripts: [(.content_scripts // [])[] | {matches, exclude_matches, all_frames, match_about_blank, world}],
-            web_accessible_resources, content_security_policy,
-            externally_connectable, sandbox
-          }'
-          git show "$BASE_SHA:manifest.json" | jq -S "$surface" > base.json
-          jq -S "$surface" manifest.json > head.json
-          if diff -u base.json head.json; then
+          git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+          scripts/manifest-surface.sh "$RUNNER_TEMP/base" > "$RUNNER_TEMP/base.json"
+          scripts/manifest-surface.sh . > "$RUNNER_TEMP/head.json"
+          if diff -u "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/head.json"; then
             echo "Manifest permission surface unchanged."
             exit 0
           fi
@@ -63,7 +61,7 @@ jobs:
             echo "Permission surface changed; PR description has a Manifest-Change note."
             exit 0
           fi
-          echo "::error file=manifest.json::Permission surface changed. Explain it with a 'Manifest-Change:' line in the PR description."
+          echo "::error file=wxt.config.ts::Permission surface changed. Explain it with a 'Manifest-Change:' line in the PR description."
           exit 1
 
   npm-audit:
