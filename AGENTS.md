@@ -51,9 +51,10 @@ These are non-negotiable. A PR that breaks any of them is not done.
 ## 4. Starting a session
 
 1. **Read `PROJECT_PLAN.md`** to find the current phase and the task you're on. Work in phase order unless the owner says otherwise.
-2. **Map the repo as it actually is.** It is mid-migration: legacy plain-JS files (`background.js`, `content.js`, `aiService.js`, `profile.js`, `directFill.js`, `deterministicMatcher.js`, `lib/`) coexist with the new `src/` tree. Don't assume a module exists because the plan mentions it.
-3. **Use the scripts in `package.json`** for build, lint, typecheck and test. Run the existing tests before and after your change.
-4. **Audit before you add.** In the area you touch, look for:
+2. **Get on a branch before you edit anything** (§11). Never commit on `main`.
+3. **Map the repo as it actually is.** It is mid-migration: legacy plain-JS files (`background.js`, `content.js`, `aiService.js`, `profile.js`, `directFill.js`, `deterministicMatcher.js`, `lib/`) coexist with the new `src/` tree. Don't assume a module exists because the plan mentions it.
+4. **Use the scripts in `package.json`** for build, lint, typecheck and test. Run the existing tests before and after your change.
+5. **Audit before you add.** In the area you touch, look for:
    - MV3 lifecycle bugs (state held in memory)
    - unsafe DOM sinks
    - unvalidated messages
@@ -62,7 +63,7 @@ These are non-negotiable. A PR that breaks any of them is not done.
    - unvalidated LLM output
    
    Fix what you find or list it in the PR.
-5. **Ask the owner before you:**
+6. **Ask the owner before you:**
    - delete or reshape stored user data without a migration
    - widen permissions
    - add a dependency over ~50 kB
@@ -258,8 +259,48 @@ Every user-visible event becomes an **inbox message** in IndexedDB first. Notifi
 - [ ] LLM changes have a schema, a versioned prompt and an injection-suite pass.
 - [ ] Autonomy-related changes include gate tests that show the new path blocking.
 - [ ] The PR description covers: what changed and why, the PROJECT_PLAN task ID, risks, token/latency impact, ATS quirks, and audit findings that weren't fixed.
+- [ ] The work is on its own branch, rebased on current `main`, with a PR open against `main` (§11).
 
-## 11. How to respond to the owner
+## 11. Git workflow
+
+`main` changes only by merging a reviewed pull request. Agents never commit to it, never push to it, and never merge into it, **not even locally**.
+
+### 11.1 Branch first
+
+- Before your first edit, start from an up-to-date `main`:
+  ```sh
+  git switch main && git pull --ff-only origin main
+  git switch -c <type>/<task-id>-<short-slug>
+  ```
+  Example: `fix/P0.2-escape-attribute-quotes`. `<type>` is one of `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`, `security`. Leave out the task ID when there isn't one.
+- One branch per task or PR. Don't pile unrelated work onto an existing branch, and don't reuse a branch after its PR is merged.
+- If you find you've edited files while on `main`, stop and move the work onto a new branch (`git switch -c <branch>` keeps uncommitted changes). If you already committed on `main`, create the branch at that commit, then reset local `main` back to `origin/main`. Tell the owner you did this.
+- Before you start, check `git status`. Changes you didn't make belong to the owner: don't commit, stash, discard or reformat them. Ask what to do with them.
+
+### 11.2 Commits
+
+- Make small, focused commits that each leave the tree building and passing tests.
+- Use [Conventional Commits](https://www.conventionalcommits.org/) messages: `type(scope): imperative summary` (≤ 72 chars), then a blank line and a body that explains *why*. Put the PROJECT_PLAN task ID in the body.
+- Stage files by name (`git add <paths>`), not `git add -A` / `git add .`, so stray or secret files can't slip in. Review `git diff --staged` before committing.
+- Never commit secrets, `.env` files, keys (`*.pem`), real user data or unsanitized ATS fixtures (§9). If one is committed, stop and tell the owner. A rewrite doesn't fix a leaked secret; the secret must be rotated.
+- Never skip hooks or checks (`--no-verify`, `--no-gpg-sign`) unless the owner says to.
+
+### 11.3 Push and open the PR
+
+- Push only your own feature branch: `git push -u origin <branch>`.
+- Open the PR **against this repo's `main`**. This repo is a fork, so name the target explicitly: `gh pr create --repo somebanditgirl/AutoJobMatch --base main`. Never open PRs against upstream `wadekarg/JobMatchAI`.
+- Open it as a **draft** while work is in progress, and mark it ready once §10 is satisfied. The PR description follows §10.
+- Keep the branch current by rebasing on `origin/main` (`git fetch origin && git rebase origin/main`). On your own branch, use `git push --force-with-lease`, never plain `--force`.
+
+### 11.4 Never
+
+- Commit, merge, rebase onto, push or force-push `main` (locally or on the remote). Also never delete `main` or reset it to anything but `origin/main`.
+- Merge your own PR. The owner reviews and merges, normally with a squash merge.
+- Rewrite history that someone else may have pulled, or force-push a branch you didn't create.
+- Delete remote branches, tags or releases, or create tags or releases, unless the owner asks.
+- Change git config, remotes, hooks or GitHub repo settings (branch protection, secrets, Actions permissions) unless the owner asks.
+
+## 12. How to respond to the owner
 
 - Lead with problems found before proposing features.
 - Give complete, drop-in code with file paths. No "rest unchanged" placeholders in files you edit.
