@@ -12,12 +12,19 @@
     "zip": "wxt zip",
     "typecheck": "tsc --noEmit",
     "postinstall": "wxt prepare",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "lint": "eslint .",
+    "lint:prune": "eslint . --prune-suppressions"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/chrome": "^0.3.10",
+    "eslint": "^10.17.0",
+    "eslint-plugin-no-unsanitized": "^4.1.5",
+    "globals": "^17.15.0",
     "happy-dom": "^21.0.4",
     "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2",
     "wxt": "^0.21.5"
   },

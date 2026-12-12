@@ -1,0 +1,48 @@
+{
+  "aiService.js": {
+    "preserve-caught-error": {
+      "count": 4
+    }
+  },
+  "background.js": {
+    "no-empty": {
+      "count": 1
+    },
+    "no-unused-vars": {
+      "count": 9
+    },
+    "preserve-caught-error": {
+      "count": 1
+    }
+  },
+  "content.js": {
+    "no-empty": {
+      "count": 15
+    },
+    "no-unsanitized/property": {
+      "count": 17
+    },
+    "no-unused-vars": {
+      "count": 5
+    },
+    "no-useless-escape": {
+      "count": 2
+    }
+  },
+  "directFill.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "profile.js": {
+    "no-unsanitized/property": {
+      "count": 15
+    },
+    "no-unused-vars": {
+      "count": 2
+    },
+    "no-useless-assignment": {
+      "count": 1
+    }
+  }
+}

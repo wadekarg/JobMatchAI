@@ -12,7 +12,6 @@ import {
   decodeXmlEntities,
   escapeXml,
   extractParagraphText,
-  normalizeForMatch,
   replaceParagraphText,
   replaceBulletsInDocXml,
 } from '../../lib/docxBullets.mjs';
