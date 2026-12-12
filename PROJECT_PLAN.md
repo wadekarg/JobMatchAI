@@ -425,7 +425,7 @@ Sizes are relative (S < M < L < XL). Each phase ends with its **exit criteria** 
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| D1 | Build tooling | **WXT** (MV3-focused, handles multi-entry pages and the manifest) or Vite + CRXJS. UI: Preact or Svelte for a small bundle |
+| D1 | Build tooling | **Decided 2026-12-12: WXT + Preact.** WXT landed in P0.1; Preact is added with the first UI work (P2.1) |
 | D2 | Email delivery | Gmail API to self for personal use. A transactional provider if distributing publicly, to avoid OAuth verification |
 | D3 | ATS account creation and passwords | Always a blocker by default. An opt-in credential vault (per-tenant generated passwords, encrypted with a user passphrase) is possible later but raises the stakes of any compromise |
 | D4 | Keep all 10 LLM providers? | Keep them, but require structured-output support for reasoning-tier use; mark weaker ones "fast tier only" |

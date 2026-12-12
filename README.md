@@ -307,10 +307,17 @@ Full privacy policy: [wadekarg.github.io/JobMatchAI/privacy-policy.html](https:/
    ```bash
    git clone https://github.com/wadekarg/JobMatchAI.git
    ```
-2. Open Chrome and go to `chrome://extensions`
-3. Enable **Developer mode** (toggle in the top-right)
-4. Click **Load unpacked** and select the `JobMatchAI` folder
-5. Pin the extension from the puzzle icon in the Chrome toolbar
+2. Install dependencies and build (Node 22 or later):
+   ```bash
+   npm install
+   npm run build
+   ```
+3. Open Chrome and go to `chrome://extensions`
+4. Enable **Developer mode** (toggle in the top-right)
+5. Click **Load unpacked** and select the `.output/chrome-mv3` folder (not the repo root)
+6. Pin the extension from the puzzle icon in the Chrome toolbar
+
+After changing code, run `npm run build` again and click the reload icon on the extension's card. `npm run check` runs the typecheck, the tests and the build.
 
 ---
 
@@ -318,8 +325,9 @@ Full privacy policy: [wadekarg.github.io/JobMatchAI/privacy-policy.html](https:/
 
 ```
 JobMatchAI/
-├── manifest.json            # Chrome MV3 manifest
-├── background.js            # Service worker: message routing, AI calls, caching
+├── wxt.config.ts            # Build config; generates the MV3 manifest
+├── src/entrypoints/         # WXT entrypoints (background.ts wraps the legacy worker)
+├── background.js            # Legacy service worker: message routing, AI calls, caching
 ├── content.js               # Side panel UI, job scraping, autofill, notes, badges
 ├── aiService.js             # AI provider abstraction (10 providers, retry logic)
 ├── deterministicMatcher.js  # Rule-based dropdown matching (no AI)
@@ -327,7 +335,9 @@ JobMatchAI/
 ├── profile.html / profile.js # Profile, Q&A, Applied Jobs, Stats, AI Settings
 ├── styles.css               # Content script base styles
 ├── icons/                   # Extension icons (16, 48, 128px)
-├── libs/                    # pdf.js & mammoth.js for client-side resume parsing
+├── libs/                    # Vendored pdf.js, mammoth.js, JSZip, jsPDF
+├── scripts/                 # CI helpers
+├── tests/                   # Vitest unit tests
 └── screenshots/             # README images
 ```
 

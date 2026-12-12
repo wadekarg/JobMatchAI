@@ -4,7 +4,8 @@ Run after each refactor batch. ~5 minutes. Stop at the first failure and revert
 the batch (`git revert <sha>`) — every batch is one commit, easy to roll back.
 
 ## Prereqs
-- Load unpacked from `chrome://extensions` (Developer mode on)
+- `npm run build`, then load unpacked from `chrome://extensions` (Developer mode on),
+  selecting `.output/chrome-mv3`
 - One resume slot already populated and one valid AI provider key configured
 
 ## Steps
