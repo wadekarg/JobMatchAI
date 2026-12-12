@@ -3818,7 +3818,6 @@
               });
               if (bestOption && bestOption !== 'SKIP' && bestOption !== 'NEEDS_USER_INPUT') {
                 fillSelectByText(ref.el, bestOption, ref.optionMap, ref.optionTexts);
-                showAutofillBadge(ref.el);
                 filled++;
                 continue;
               }
@@ -3827,31 +3826,24 @@
           }
           // Fallback: use the bulk AI answer directly
           fillSelectByText(ref.el, val, ref.optionMap, ref.optionTexts);
-          showAutofillBadge(ref.el);
           filled++;
         } else if (ref.type === 'custom_dropdown') {
           if (await fillCustomDropdown(ref.el, ref.questionText || val)) {
-            showAutofillBadge(ref.el);
             filled++;
           } else {
             skipped.push(qid);
           }
         } else if (ref.type === 'radio') {
           if (fillRadioFromRef(ref.radios, val)) {
-            // Badge goes below the last radio in the group
-            const lastRadio = ref.radios[ref.radios.length - 1]?.el || ref.radios[0]?.el;
-            showAutofillBadge(lastRadio);
             filled++;
           } else {
             skipped.push(qid);
           }
         } else if (ref.type === 'checkbox') {
           fillCheckboxFromRef(ref.el, val);
-          showAutofillBadge(ref.el);
           filled++;
         } else {
           fillInput(ref.el, val);
-          showAutofillBadge(ref.el);
           filled++;
         }
       } catch (e) {
@@ -3877,13 +3869,10 @@
       if (!ref) continue;
       if (ref.type === 'dropdown') {
         fillSelectByText(ref.el, value, ref.optionMap, ref.optionTexts);
-        showAutofillBadge(ref.el);
       } else if (ref.type === 'custom_dropdown') {
         await fillCustomDropdown(ref.el, ref.questionText || value);
-        showAutofillBadge(ref.el);
       } else {
         fillInput(ref.el, value);
-        showAutofillBadge(ref.el);
       }
       filled++;
     }
@@ -5079,7 +5068,6 @@
     _h1bMatches     = null;
     _h1bActiveIdx   = 0;
     _h1bLastUpdated = '';
-    clearAutofillBadges();
     if (shadowRoot && panelOpen) {
       const analyzeBtn = shadowRoot.getElementById('jmAnalyze');
       if (analyzeBtn && analyzeBtn.textContent === 'Re-Analyze') analyzeBtn.textContent = 'Analyze Job';

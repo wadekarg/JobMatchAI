@@ -80,6 +80,7 @@ import {
   extractParagraphText,
   normalizeForMatch,
   replaceBulletsInDocXml,
+  replaceParagraphText,
 } from './lib/docxBullets.mjs';
 
 // Cover-letter file generation — pure builders + filename sanitizer.
