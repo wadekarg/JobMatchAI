@@ -1,0 +1,83 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # AGENTS.md §9: fail when the manifest's permission surface changes without a
+  # matching PR note. Add a line starting with "Manifest-Change:" to the PR
+  # description explaining the change to let it pass.
+  manifest-guard:
+    name: Manifest permission guard
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare permission surface with base branch
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+          surface='{
+            permissions, optional_permissions,
+            host_permissions, optional_host_permissions,
+            content_scripts: [(.content_scripts // [])[] | {matches, exclude_matches, all_frames, match_about_blank, world}],
+            web_accessible_resources, content_security_policy,
+            externally_connectable, sandbox
+          }'
+          git show "$BASE_SHA:manifest.json" | jq -S "$surface" > base.json
+          jq -S "$surface" manifest.json > head.json
+          if diff -u base.json head.json; then
+            echo "Manifest permission surface unchanged."
+            exit 0
+          fi
+          if printf '%s' "$PR_BODY" | grep -qiE '^[[:space:]]*Manifest-Change:'; then
+            echo "Permission surface changed; PR description has a Manifest-Change note."
+            exit 0
+          fi
+          echo "::error file=manifest.json::Permission surface changed. Explain it with a 'Manifest-Change:' line in the PR description."
+          exit 1
+
+  npm-audit:
+    name: npm audit (report only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Dev-only dependencies today (the extension ships no npm code), so this
+    # reports rather than blocks. Make it blocking once runtime deps exist.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm audit --audit-level=high

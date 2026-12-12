@@ -1,9 +1,47 @@
+# ── Dependencies ────────────────────────────────────────────────
 node_modules/
+
+# ── Build / packaging output ───────────────────────────────────
+dist/
+build/
+out/
+*.tsbuildinfo
+# Packed extension builds. Release zips belong on GitHub Releases, not in git.
+# (jobmatchai-*.zip files committed before this rule are still tracked; remove
+# them with `git rm --cached jobmatchai-*.zip` when ready.)
+*.zip
+*.crx
+
+# ── Secrets: never commit ──────────────────────────────────────
+# *.pem includes the Chrome extension signing key; losing control of it lets
+# anyone publish updates under the extension's ID.
+*.pem
+*.key
+*.p12
+.env
+.env.*
+!.env.example
+secrets/
+credentials*.json
+.claude/settings.local.json
+
+# ── Test / tooling output ──────────────────────────────────────
+coverage/
+.vitest/
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/
+.eslintcache
+*.log
+npm-debug.log*
+
+# ── Editor / OS ─────────────────────────────────────────────────
 .DS_Store
+Thumbs.db
 .vscode/
 .idea/
-coverage/
-*.log
+*.swp
 
 # Internal design + implementation docs from the brainstorming / writing-plans
 # skills. Local-only — these are dev scaffolding, not for the public repo.
