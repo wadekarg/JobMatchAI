@@ -1,0 +1,7 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "types": ["chrome"]
+  },
+  "include": ["src", "wxt.config.ts", ".wxt/wxt.d.ts"]
+}

@@ -1,15 +1,27 @@
 {
   "name": "jobmatchai",
-  "version": "1.0.5",
+  "version": "1.0.7",
   "private": true,
-  "description": "JobMatch AI Chrome extension — devDependencies are tests only; the extension itself ships as plain JS files with no build step.",
+  "description": "AutoJobMatch Chrome extension (MV3), built with WXT. Legacy plain-JS files ship alongside the bundled service worker while they migrate into src/.",
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "hooks": "git config core.hooksPath .githooks && echo '✓ pre-push hook installed (warns if sibling jobmatchai-h1b-data is >90 days stale). Override with: git push --no-verify'"
+    "hooks": "git config core.hooksPath .githooks && echo '✓ pre-push hook installed (warns if sibling jobmatchai-h1b-data is >90 days stale). Override with: git push --no-verify'",
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "wxt prepare",
+    "check": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
-    "happy-dom": "^15.0.0",
-    "vitest": "^2.0.0"
+    "@types/chrome": "^0.3.10",
+    "happy-dom": "^21.0.4",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2",
+    "wxt": "^0.21.5"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

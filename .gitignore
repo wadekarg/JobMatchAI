@@ -2,13 +2,14 @@
 node_modules/
 
 # ── Build / packaging output ───────────────────────────────────
+# WXT build output and generated types (recreated by `npm install` / `wxt prepare`)
+.output/
+.wxt/
 dist/
 build/
 out/
 *.tsbuildinfo
-# Packed extension builds. Release zips belong on GitHub Releases, not in git.
-# (jobmatchai-*.zip files committed before this rule are still tracked; remove
-# them with `git rm --cached jobmatchai-*.zip` when ready.)
+# Packed extension builds. Release zips come from CI (GitHub Releases), not git.
 *.zip
 *.crx
 
